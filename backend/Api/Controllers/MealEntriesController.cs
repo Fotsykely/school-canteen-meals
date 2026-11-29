@@ -1,10 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using Api.Data;
 using Api.Dtos;
 using Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Controllers;
+namespace Api.Controllers;
 
 [ApiController]
 [Route("api/meal-entries")]
@@ -16,7 +17,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return await db.MealEntries
             .OrderByDescending(m => m.Year)
             .ThenByDescending(m => m.Month)
-            .ThenByDescending(m => m.Id)
+            .ThenBy(m => m.ClassId)
             .Select(m => new MealEntryDto(m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount))
             .ToListAsync(cancellationToken);
     }
@@ -30,25 +31,94 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return mealEntry is null ? NotFound() : ToDto(mealEntry);
     }
 
-    [HttpPost]
-    public async Task<ActionResult<MealEntryDto>> Create(MealEntryRequestDto request, CancellationToken cancellationToken)
+    // Yearly result: for each of the six classes, the three totals and the amount in Ariary,
+    // plus a totals row. A class without entries appears with zeros.
+    [HttpGet("summary")]
+    public async Task<ActionResult<MealSummaryDto>> GetSummary(
+        [Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")] int year,
+        CancellationToken cancellationToken)
     {
-        var mealEntry = new MealEntry{
-            ClassId=request.ClassId, Month=request.Month, Year=request.Year,
-            BreakfastCount=request.BreakfastCount, LunchCount = request.LunchCount, SnackCount = request.SnackCount
+        var classes = await db.Classes.OrderBy(c => c.Id).ToListAsync(cancellationToken);
+
+        var sums = await db.MealEntries
+            .Where(m => m.Year == year)
+            .GroupBy(m => m.ClassId)
+            .Select(g => new
+            {
+                ClassId = g.Key,
+                Breakfast = g.Sum(m => (long)m.BreakfastCount),
+                Lunch = g.Sum(m => (long)m.LunchCount),
+                Snack = g.Sum(m => (long)m.SnackCount),
+            })
+            .ToDictionaryAsync(s => s.ClassId, cancellationToken);
+
+        var rows = classes.Select(c =>
+        {
+            sums.TryGetValue(c.Id, out var s);
+            return ToSummaryRow(c.Id, c.Name, s?.Breakfast ?? 0, s?.Lunch ?? 0, s?.Snack ?? 0);
+        }).ToList();
+
+        var totals = ToSummaryRow(0, "Total",
+            rows.Sum(r => r.BreakfastCount), rows.Sum(r => r.LunchCount), rows.Sum(r => r.SnackCount));
+
+        return new MealSummaryDto(year, rows, totals);
+    }
+
+    // An entry already exists for the same class, month and year: 409 unless replace=true,
+    // in which case its three counts are overwritten.
+    [HttpPost]
+    public async Task<ActionResult<MealEntryDto>> Create(
+        MealEntryRequestDto request, [FromQuery] bool replace, CancellationToken cancellationToken)
+    {
+        if (!await db.Classes.AnyAsync(c => c.Id == request.ClassId, cancellationToken))
+        {
+            ModelState.AddModelError(nameof(request.ClassId), "La classe est inconnue.");
+            return ValidationProblem(ModelState);
+        }
+
+        var existing = await db.MealEntries.FirstOrDefaultAsync(
+            m => m.ClassId == request.ClassId && m.Month == request.Month && m.Year == request.Year,
+            cancellationToken);
+
+        if (existing is not null)
+        {
+            if (!replace)
+                return DuplicateEntry();
+
+            existing.BreakfastCount = request.BreakfastCount;
+            existing.LunchCount = request.LunchCount;
+            existing.SnackCount = request.SnackCount;
+            await db.SaveChangesAsync(cancellationToken);
+
+            return await LoadDtoAsync(existing.Id, cancellationToken);
+        }
+
+        var mealEntry = new MealEntry
+        {
+            ClassId = request.ClassId,
+            Month = request.Month,
+            Year = request.Year,
+            BreakfastCount = request.BreakfastCount,
+            LunchCount = request.LunchCount,
+            SnackCount = request.SnackCount,
         };
         db.MealEntries.Add(mealEntry);
-        await db.SaveChangesAsync(cancellationToken);
 
-        var saved = await db.MealEntries
-        .Include(m => m.Class)
-        .FirstAsync(m => m.Id == mealEntry.Id, cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request created the same entry between our check and the insert (unique index).
+            return DuplicateEntry();
+        }
 
-        return CreatedAtAction(nameof(GetById), new { Id = saved.Id }, ToDto(saved));
+        return CreatedAtAction(nameof(GetById), new { id = mealEntry.Id }, await LoadDtoAsync(mealEntry.Id, cancellationToken));
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<MealEntryDto>> Update(int id, MealEntryRequestDto request, CancellationToken cancellationToken)
+    public async Task<ActionResult<MealEntryDto>> Update(int id, MealEntryUpdateDto request, CancellationToken cancellationToken)
     {
         var mealEntry = await db.MealEntries
             .Include(m => m.Class)
@@ -59,12 +129,37 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         mealEntry.BreakfastCount = request.BreakfastCount;
         mealEntry.LunchCount = request.LunchCount;
         mealEntry.SnackCount = request.SnackCount;
-
         await db.SaveChangesAsync(cancellationToken);
 
         return ToDto(mealEntry);
     }
 
-    private static MealEntryDto ToDto(MealEntry m) => new (m.Id, m.ClassId, m.Class.Name, m.Month, m.Year,
-    m.BreakfastCount, m.LunchCount, m.SnackCount);
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var deletedRows = await db.MealEntries.Where(m => m.Id == id).ExecuteDeleteAsync(cancellationToken);
+        return deletedRows == 0 ? NotFound() : NoContent();
+    }
+
+    private ConflictObjectResult DuplicateEntry() => Conflict(new ProblemDetails
+    {
+        Status = StatusCodes.Status409Conflict,
+        Title = "Une saisie existe déjà pour cette classe, ce mois et cette année.",
+    });
+
+    // Reloads an entry with its class: a freshly saved entity has no Class loaded.
+    private async Task<MealEntryDto> LoadDtoAsync(int id, CancellationToken cancellationToken)
+    {
+        var mealEntry = await db.MealEntries
+            .Include(m => m.Class)
+            .FirstAsync(m => m.Id == id, cancellationToken);
+        return ToDto(mealEntry);
+    }
+
+    private static MealEntryDto ToDto(MealEntry m) => new(
+        m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount);
+
+    private static MealSummaryRowDto ToSummaryRow(int classId, string name, long breakfast, long lunch, long snack) => new(
+        classId, name, breakfast, lunch, snack,
+        breakfast * MealEntry.BreakfastPrice + lunch * MealEntry.LunchPrice + snack * MealEntry.SnackPrice);
 }
