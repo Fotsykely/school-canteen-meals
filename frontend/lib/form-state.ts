@@ -4,10 +4,12 @@ import type { FieldErrors } from "./api-client/types";
 export type FormValues = Record<string, string>;
 
 // Result of a form Server Action, read by the form through useActionState.
-// "idle" is the initial state and also the result of a success that keeps the user on the same page
-// (the form then shows its initial values again); other successes redirect.
+// "idle" is the initial state; "error" redisplays the form with messages under the fields;
+// "conflict" means the entry already exists and the user must confirm the replacement.
+// A success redirects, so it has no state.
 export type FormState =
   | { status: "idle" }
-  | { status: "error"; message: string | null; fieldErrors: FieldErrors; values: FormValues };
+  | { status: "error"; message: string | null; fieldErrors: FieldErrors; values: FormValues }
+  | { status: "conflict"; message: string; values: FormValues };
 
 export const INITIAL_FORM_STATE: FormState = { status: "idle" };

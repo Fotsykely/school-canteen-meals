@@ -2,7 +2,7 @@ import "server-only";
 import type { FieldErrors } from "./types";
 
 // The only place that talks HTTP to the ASP.NET Core API. Pages and Server Actions call the
-// functions of projects.ts and tasks.ts and never see fetch or status codes.
+// functions of classes.ts and meal-entries.ts and never see fetch or status codes.
 
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -17,6 +17,15 @@ export class ApiNotFoundError extends Error {
   constructor() {
     super("The requested resource does not exist.");
     this.name = "ApiNotFoundError";
+  }
+}
+
+// The resource already exists (409): for an entry, the same class, month and year was already entered.
+// `detail` is the message written by the API, in French and ready to display.
+export class ApiConflictError extends Error {
+  constructor(readonly detail: string) {
+    super("The resource already exists.");
+    this.name = "ApiConflictError";
   }
 }
 
@@ -45,6 +54,7 @@ async function sendRequest(path: string, init: RequestInit): Promise<Response> {
 
   if (response.ok) return response;
   if (response.status === 404) throw new ApiNotFoundError();
+  if (response.status === 409) throw new ApiConflictError(await readProblemTitle(response));
   if (response.status === 400) throw new ApiValidationError(await readFieldErrors(response));
   throw new Error(`The API answered with status ${response.status}.`);
 }
@@ -62,6 +72,16 @@ async function readFieldErrors(response: Response): Promise<FieldErrors> {
   return Object.fromEntries(
     Object.entries(problem.errors ?? {}).map(([field, messages]) => [toCamelCase(field), messages]),
   );
+}
+
+// The API answers 409 with a ProblemDetails whose title is the message to show.
+async function readProblemTitle(response: Response): Promise<string> {
+  try {
+    const problem = (await response.json()) as { title?: string };
+    return problem.title ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function toCamelCase(field: string): string {

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { MainNav } from "./_components/main-nav";
+import { NavLinks } from "./_components/nav-links";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,10 +11,9 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-// Replace the application name here and in the header below.
 export const metadata: Metadata = {
-  title: { default: "Mon application", template: "%s · Mon application" },
-  description: "Application construite à partir du template Next.js + .NET.",
+  title: { default: "Repas de la cantine", template: "%s · Repas de la cantine" },
+  description: "Suivi mensuel des repas servis à la cantine, par classe.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,13 +27,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Aller au contenu
         </a>
         <header className="border-b border-border bg-surface">
-          <div className="mx-auto flex w-full max-w-3xl items-center px-4 py-3">
+          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
             <Link href="/" className="text-lg font-semibold">
-              Mon application
+              Repas de la cantine
             </Link>
+            <Suspense fallback={<NavLinks />}>
+              <MainNav />
+            </Suspense>
           </div>
         </header>
-        <main id="main-content" className="mx-auto w-full max-w-3xl px-4 py-6 lg:py-10">
+        <main id="main-content" className="mx-auto w-full max-w-5xl px-4 py-6 lg:py-10">
           {children}
         </main>
       </body>

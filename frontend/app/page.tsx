@@ -1,34 +1,54 @@
-import { Plus } from "lucide-react";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Pencil } from "lucide-react";
 import { ButtonLink } from "@/components/button";
-import { listItems } from "@/lib/api-client/items";
-import { ItemRow } from "./_components/item-row";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { PeriodFilter } from "@/components/period-filter";
+import { listClasses } from "@/lib/api-client/classes";
+import { formatPeriod } from "@/lib/format";
+import { resolvePeriod } from "@/lib/period";
 
-export default async function HomePage() {
-  const items = await listItems();
+export const metadata: Metadata = { title: "Classes" };
+
+// The page renders its heading at once; reading the query string and the API happens in a child
+// inside <Suspense> (see the README, "Pièges Next.js 16").
+export default function ClassesPage(props: PageProps<"/">) {
+  return (
+    <>
+      <h1 className="mb-2 text-2xl font-semibold">Classes</h1>
+      <p className="mb-6 text-muted-foreground">Choisissez le mois et l&apos;année, puis la classe dont vous saisissez les repas.</p>
+      <Suspense fallback={<PageSkeleton />}>
+        <ClassList searchParams={props.searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function ClassList({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  // The current date is read after the query string: the page is rendered per request anyway.
+  const { month, year } = resolvePeriod(await searchParams, new Date());
+  const classes = await listClasses();
 
   return (
     <>
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Éléments</h1>
-        <ButtonLink href="/items/new">
-          <Plus aria-hidden className="size-4" />
-          Nouvel élément
-        </ButtonLink>
-      </header>
-
-      {items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border-input p-6 text-center text-muted-foreground">
-          Aucun élément pour le moment. Créez le premier avec le bouton « Nouvel élément ».
-        </p>
-      ) : (
-        <ul className="grid gap-3">
-          {items.map((item) => (
-            <li key={item.id}>
-              <ItemRow item={item} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <PeriodFilter action="/" month={month} year={year} />
+      <ul className="grid gap-3">
+        {classes.map((schoolClass) => (
+          <li
+            key={schoolClass.id}
+            className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm"
+          >
+            <h2 className="font-semibold">{schoolClass.name}</h2>
+            <ButtonLink
+              href={`/entries/new?classId=${schoolClass.id}&month=${month}&year=${year}`}
+              aria-label={`Saisir les repas de ${schoolClass.name} pour ${formatPeriod(month, year)}`}
+            >
+              <Pencil aria-hidden className="size-4" />
+              Saisir · {formatPeriod(month, year)}
+            </ButtonLink>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

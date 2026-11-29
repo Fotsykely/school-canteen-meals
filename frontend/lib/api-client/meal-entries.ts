@@ -1,0 +1,31 @@
+import { apiFetch, apiFetchNoContent, jsonRequest } from "./client";
+import type { MealCounts, MealEntry, MealEntryInput, MealSummary } from "./types";
+
+// One small function per endpoint of MealEntriesController. Pages and Server Actions call these
+// and never deal with fetch or status codes.
+
+export function listMealEntries(): Promise<MealEntry[]> {
+  return apiFetch("/api/meal-entries");
+}
+
+export function getMealEntry(id: number): Promise<MealEntry> {
+  return apiFetch(`/api/meal-entries/${id}`);
+}
+
+// Throws ApiConflictError when an entry already exists for the class, month and year,
+// unless `replace` is true: the existing entry then gets the new counts.
+export function createMealEntry(input: MealEntryInput, replace = false): Promise<MealEntry> {
+  return apiFetch(`/api/meal-entries${replace ? "?replace=true" : ""}`, jsonRequest("POST", input));
+}
+
+export function updateMealEntry(id: number, counts: MealCounts): Promise<MealEntry> {
+  return apiFetch(`/api/meal-entries/${id}`, jsonRequest("PUT", counts));
+}
+
+export function deleteMealEntry(id: number): Promise<void> {
+  return apiFetchNoContent(`/api/meal-entries/${id}`, { method: "DELETE" });
+}
+
+export function getMealSummary(year: number): Promise<MealSummary> {
+  return apiFetch(`/api/meal-entries/summary?year=${year}`);
+}
