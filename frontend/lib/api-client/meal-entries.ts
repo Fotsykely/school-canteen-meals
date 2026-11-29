@@ -4,10 +4,11 @@ import type { MealCounts, MealEntry, MealEntryInput, MealSummary } from "./types
 // One small function per endpoint of MealEntriesController. Pages and Server Actions call these
 // and never deal with fetch or status codes.
 
-export function listMealEntries(filter: {classId?: number, year?: number} = {}): Promise<MealEntry[]> {
+export function listMealEntries(filter: {classId?: number, year?: number, month?: number} = {}): Promise<MealEntry[]> {
     const params = new URLSearchParams;
     if(filter.classId != undefined) params.set("classId", String(filter.classId));
     if(filter.year != undefined) params.set("year", String(filter.year));
+    if(filter.month != undefined) params.set("month", String(filter.month));
     const query = params.toString();
     return apiFetch(`/api/meal-entries${query ? `?${query}` : ''}`);
 }

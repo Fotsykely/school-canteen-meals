@@ -14,12 +14,14 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<MealEntryDto>>> GetAll([FromQuery]int? classId, 
-        [FromQuery]int? year, CancellationToken cancellationToken)
+        [FromQuery]int? year,
+        [FromQuery] [Range(1, 12, ErrorMessage ="Le mois doit être compris entr 1 à 12")] int? month,
+        CancellationToken cancellationToken)
     {
         var query = db.MealEntries.AsQueryable();
         if(classId is not null) query = query.Where(m => m.ClassId == classId);
-
         if(year is not null) query = query.Where(m => m.Year == year);
+        if(month is not null) query = query.Where(m => m.Month == month); 
 
         return await query
             .OrderByDescending(m => m.Year)
