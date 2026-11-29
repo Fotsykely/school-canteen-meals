@@ -7,6 +7,7 @@ import { PeriodFilter } from "@/components/period-filter";
 import { listClasses } from "@/lib/api-client/classes";
 import { formatPeriod } from "@/lib/format";
 import { resolvePeriod } from "@/lib/period";
+import { listMealEntries } from "@/lib/api-client/meal-entries";
 
 export const metadata: Metadata = { title: "Classes" };
 
@@ -27,7 +28,10 @@ export default function ClassesPage(props: PageProps<"/">) {
 async function ClassList({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   // The current date is read after the query string: the page is rendered per request anyway.
   const { month, year } = resolvePeriod(await searchParams, new Date());
-  const classes = await listClasses();
+  const [classes, entries] = await Promise.all([
+    listClasses(),
+    listMealEntries({year: year, month: month})
+  ]);
 
   return (
     <>
@@ -40,7 +44,7 @@ async function ClassList({ searchParams }: { searchParams: PageProps<"/">["searc
           >
             <h2 className="font-semibold">{schoolClass.name}</h2>
             <ButtonLink
-              href={`/entries/new?classId=${schoolClass.id}&month=${month}&year=${year}`}
+              href={(entries.find((e) => e.classId === schoolClass.id)) ? `/entries/${entries[0].id}/edit` : `/entries/new?classId=${schoolClass.id}&month=${month}&year=${year}`}
               aria-label={`Saisir les repas de ${schoolClass.name} pour ${formatPeriod(month, year)}`}
             >
               <Pencil aria-hidden className="size-4" />
