@@ -3,6 +3,7 @@ using Api.Data;
 using Api.Dtos;
 using Api.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Controllers;
@@ -35,7 +36,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
     // plus a totals row. A class without entries appears with zeros.
     [HttpGet("summary")]
     public async Task<ActionResult<MealSummaryDto>> GetSummary(
-        [Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")] int year,
+        [BindRequired, Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")] int year,
         CancellationToken cancellationToken)
     {
         var classes = await db.Classes.OrderBy(c => c.Id).ToListAsync(cancellationToken);
