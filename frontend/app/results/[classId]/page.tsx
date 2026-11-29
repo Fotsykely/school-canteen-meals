@@ -1,8 +1,8 @@
+import Link from "next/link";
+import { SummaryRow } from "@/components/summary-row";
 import { listMealEntries } from "@/lib/api-client/meal-entries";
-import { YearClassTotal } from "@/lib/api-client/types";
 import { parseRouteId } from "@/lib/route-helpers";
 import { sumCount, totalByYear } from "@/lib/year-meal-entrie";
-import { formatCount, formatAriary } from "@/lib/format";
 
 type ResultsClassPageProps = PageProps<"/results/[classId]">;
 
@@ -48,26 +48,18 @@ async function YearlyResult({ params }: { params: ResultsClassPageProps["params"
           </thead>
           <tbody>
             {classResultEntries.map((row) => (
-              <SummaryRow key={row.year} row={row} label={`${row.year}`}/>
+              <SummaryRow
+                key={row.year}
+                label={<Link href={`/results/${row.classId}/${row.year}`} className="underline">{row.year}</Link>}
+                counts={row}
+              />
             ))}
           </tbody>
           <tfoot className="border-t-2 border-border bg-primary-subtle font-semibold">
-            <SummaryRow row={totals} label="Total"/>
+            <SummaryRow label="Total" counts={totals} />
           </tfoot>
         </table>
       </div> 
     </>
-  );
-}
-
-function SummaryRow({ label, row }: { label: string | undefined,row:  YearClassTotal }) {
-  return (
-    <tr className="border-b border-border last:border-b-0">
-        <th scope="row" className="px-4 py-3 font-semibold">{label}</th>
-        <td className="px-4 py-3 text-right">{formatCount(row.breakfastCount)}</td>
-        <td className="px-4 py-3 text-right">{formatCount(row.lunchCount)}</td>
-        <td className="px-4 py-3 text-right">{formatCount(row.snackCount)}</td>
-        <td className="px-4 py-3 text-right">{formatAriary((row.breakfastCount*800) + (row.lunchCount*2500) + (row.snackCount*500))}</td>
-    </tr>
   );
 }
