@@ -44,5 +44,14 @@ export interface MealSummary {
   totals: MealSummaryRow;
 }
 
+export type YearClassTotal = {
+  year: number;
+  classId: number;
+  className: string;
+  breakfastCount: number;
+  lunchCount: number;
+  snackCount: number;
+};
+
 // Validation messages per form field, with camelCase field names: { month: ["Le mois doit être compris entre 1 et 12."] }
 export type FieldErrors = Record<string, string[]>;

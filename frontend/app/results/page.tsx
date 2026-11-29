@@ -6,6 +6,7 @@ import { getMealSummary } from "@/lib/api-client/meal-entries";
 import type { MealSummaryRow } from "@/lib/api-client/types";
 import { formatAriary, formatCount } from "@/lib/format";
 import { resolveYear } from "@/lib/period";
+import { ButtonLink } from '../../components/button';
 
 export const metadata: Metadata = { title: "Résultat" };
 
@@ -60,11 +61,15 @@ async function YearlyResult({ searchParams }: { searchParams: ResultsPageProps["
 function SummaryRow({ row }: { row: MealSummaryRow }) {
   return (
     <tr className="border-b border-border last:border-b-0">
-      <th scope="row" className="px-4 py-3 font-semibold">{row.className}</th>
-      <td className="px-4 py-3 text-right">{formatCount(row.breakfastCount)}</td>
-      <td className="px-4 py-3 text-right">{formatCount(row.lunchCount)}</td>
-      <td className="px-4 py-3 text-right">{formatCount(row.snackCount)}</td>
-      <td className="px-4 py-3 text-right">{formatAriary(row.totalAmount)}</td>
+        <th scope="row" className="px-4 py-3 font-semibold">{row.className}</th>
+        <td className="px-4 py-3 text-right">{formatCount(row.breakfastCount)}</td>
+        <td className="px-4 py-3 text-right">{formatCount(row.lunchCount)}</td>
+        <td className="px-4 py-3 text-right">{formatCount(row.snackCount)}</td>
+        <td className="px-4 py-3 text-right">
+            <ButtonLink href={"/results/" + row.classId} className="min-w-[200px]">
+                {formatAriary(row.totalAmount)}
+            </ButtonLink>
+        </td>
     </tr>
   );
 }

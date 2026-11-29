@@ -1,0 +1,48 @@
+import type { MealEntry, YearClassTotal } from './api-client/types';
+
+export function totalByYear(listMealEntries: MealEntry[], classId: number):YearClassTotal[]
+{
+    const totals = new Map<string, YearClassTotal>(); 
+
+    for(const mealEntry of listMealEntries)
+    {
+        const key = `${mealEntry.year}-${mealEntry.classId}`;
+        const total = totals.get(key) ?? {
+            year: mealEntry.year,
+            classId: mealEntry.classId,
+            className: mealEntry.className,
+            breakfastCount: 0,
+            lunchCount: 0,
+            snackCount: 0,
+        } ;
+
+        total.breakfastCount += mealEntry.breakfastCount;
+        total.lunchCount += mealEntry.lunchCount;
+        total.snackCount += mealEntry.snackCount;
+
+        totals.set(key, total);
+    }
+
+    return [...totals.values()].filter((c) => c.classId === classId).sort((a,b) => a.year - b.year);
+}
+
+export function sumCount(row: YearClassTotal[]):YearClassTotal
+{
+    return row.reduce((sum, r) => ({
+            year: r.year,
+            classId: r.classId,
+            className: r.className,
+            breakfastCount: sum.breakfastCount + r.breakfastCount,
+            lunchCount: sum.lunchCount + r.lunchCount,
+            snackCount: sum.snackCount + r.snackCount
+        }),
+        {
+            year: 0,
+            classId: 0,
+            className: "",
+            breakfastCount: 0,
+            lunchCount: 0,
+            snackCount: 0
+        },
+    );
+}
