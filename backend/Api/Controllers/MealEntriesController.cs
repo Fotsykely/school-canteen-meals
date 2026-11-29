@@ -13,9 +13,15 @@ namespace Api.Controllers;
 public class MealEntriesController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<MealEntryDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<List<MealEntryDto>>> GetAll([FromQuery]int? classId, 
+        [FromQuery]int? year, CancellationToken cancellationToken)
     {
-        return await db.MealEntries
+        var query = db.MealEntries.AsQueryable();
+        if(classId is not null) query = query.Where(m => m.ClassId == classId);
+
+        if(year is not null) query = query.Where(m => m.Year == year);
+
+        return await query
             .OrderByDescending(m => m.Year)
             .ThenByDescending(m => m.Month)
             .ThenBy(m => m.ClassId)
