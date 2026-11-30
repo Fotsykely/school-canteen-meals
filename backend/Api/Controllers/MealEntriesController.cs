@@ -16,16 +16,19 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
     public async Task<ActionResult<List<MealEntryDto>>> GetAll([FromQuery]int? classId, 
         [FromQuery]int? year,
         [FromQuery] [Range(1, 12, ErrorMessage ="Le mois doit être compris entr 1 à 12")] int? month,
-        CancellationToken cancellationToken)
+        [FromQuery]bool desc = true,
+        CancellationToken cancellationToken = default)
     {
         var query = db.MealEntries.AsQueryable();
         if(classId is not null) query = query.Where(m => m.ClassId == classId);
         if(year is not null) query = query.Where(m => m.Year == year);
         if(month is not null) query = query.Where(m => m.Month == month); 
+        var ordered = desc 
+            ? query.OrderByDescending(m => m.Year).ThenByDescending(m => m.Month)
+            : query.OrderBy(m => m.Year).ThenBy(m => m.Month);
+        
 
-        return await query
-            .OrderByDescending(m => m.Year)
-            .ThenByDescending(m => m.Month)
+        return await ordered
             .ThenBy(m => m.ClassId)
             .Select(m => new MealEntryDto(m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount))
             .ToListAsync(cancellationToken);
