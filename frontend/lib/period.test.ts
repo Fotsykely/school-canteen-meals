@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMonth, parseYear, resolvePeriod, resolveYear } from "./period";
+import { parseClassId, parseMonth, parseYear, resolvePeriod, resolveYear } from "./period";
 
 const NOW = new Date(2026, 10, 28); // 28 November 2026
 
@@ -32,5 +32,24 @@ describe("period", () => {
 
   it("keeps the default year inside the accepted range", () => {
     expect(resolveYear({}, new Date(2099, 0, 1))).toBe(2050);
+  });
+});
+
+describe("parseClassId", () => {
+  it("accepts a positive whole number", () => {
+    expect(parseClassId("1")).toBe(1);
+    expect(parseClassId("6")).toBe(6);
+  });
+
+  it("refuses zero, negative, decimal and non numeric values", () => {
+    for (const raw of ["0", "-2", "1.5", "abc", ""]) {
+      expect(parseClassId(raw), raw).toBeNull();
+    }
+    expect(parseClassId(undefined)).toBeNull();
+  });
+
+  it("refuses numbers larger than a 32-bit integer, which the API would reject", () => {
+    expect(parseClassId("2147483647")).toBe(2147483647);
+    expect(parseClassId("2147483648")).toBeNull();
   });
 });

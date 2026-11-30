@@ -3,6 +3,7 @@
 
 export const MIN_YEAR = 2000;
 export const MAX_YEAR = 2050;
+const MAX_INT = 2147483647;
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -12,6 +13,10 @@ export function parseMonth(raw: string | undefined): number | null {
 
 export function parseYear(raw: string | undefined): number | null {
   return parseIntegerInRange(raw, MIN_YEAR, MAX_YEAR);
+}
+
+export function parseClassId(raw: string | undefined): number | null {
+  return parseIntegerInRange(raw, 1, MAX_INT);
 }
 
 // `now` is a parameter so the function stays pure (and testable); call it after reading searchParams.
