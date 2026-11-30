@@ -46,7 +46,7 @@ Documentation interactive de l'API (en développement) : <http://localhost:5080/
 |---|---|
 | **Classes** (`/`) | Choix du mois et de l'année, puis de la classe à saisir. |
 | **Saisie** (`/entries/new`) | Les trois nombres de repas (entiers positifs ou nuls). Si la classe a déjà une saisie pour ce mois et cette année, l'application demande confirmation puis la **remplace**. |
-| **Saisies** (`/entries`) | Liste des saisies, avec modification des trois nombres et suppression (avec confirmation). |
+| **Saisies** (`/entries`) | Liste des saisies, avec modification des quatre nombres et suppression (avec confirmation). |
 | **Résultat** (`/results`) | Filtre par année seulement. Par classe : les trois totaux et le montant en Ariary, avec une ligne de totaux en bas du tableau. |
 
 ## API
@@ -57,14 +57,14 @@ Documentation interactive de l'API (en développement) : <http://localhost:5080/
 | GET | `/api/meal-entries` | liste des saisies, les plus récentes d'abord |
 | GET | `/api/meal-entries/{id}` | détail (404 si inconnu) |
 | POST | `/api/meal-entries` | création. **409** si la classe, le mois et l'année existent déjà ; avec `?replace=true`, les trois nombres sont remplacés. 400 si la classe est inconnue ou si une valeur est invalide |
-| PUT | `/api/meal-entries/{id}` | modification des trois nombres (la classe, le mois et l'année ne changent pas) |
+| PUT | `/api/meal-entries/{id}` | modification des quatre nombres (la classe, le mois et l'année ne changent pas) |
 | DELETE | `/api/meal-entries/{id}` | suppression (204, ou 404) |
 | GET | `/api/meal-entries/summary?year=2026` | résultat de l'année : une ligne par classe (les six, même à zéro), le montant total, et la ligne de totaux |
 | GET | `/health` | santé de l'API et de la base |
 
 Règles de validation : mois de 1 à 12, année de 2000 à 2050, nombres de repas entiers positifs ou nuls. Un index unique
 `(ClassId, Month, Year)` garantit une seule saisie par classe et par période. Les montants sont calculés par l'API avec
-les prix unitaires de `MealEntry` (`BreakfastPrice`, `LunchPrice`, `SnackPrice`).
+les prix unitaires de `MealEntry` (`BreakfastPrice`, `LunchPrice`, `SnackPrice`, `EveningSnackPrice`).
 
 ## Tests
 
@@ -83,7 +83,7 @@ Seul le serveur Next.js parle à l'API : pas de CORS, et `API_BASE_URL` n'arrive
 
 ```
 backend/Api/
-  Entities/             Class, MealEntry (colonnes BreakfastCount, LunchCount, SnackCount)
+  Entities/             Class, MealEntry (colonnes BreakfastCount, LunchCount, SnackCount, EveningSnackCount)
   Dtos/                 requêtes (POST, PUT) et réponses
   Controllers/          MealEntriesController, ClassesController
   Data/AppDbContext.cs  tables, index unique, six classes (HasData)
