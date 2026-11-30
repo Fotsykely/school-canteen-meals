@@ -37,21 +37,27 @@ async function ClassList({ searchParams }: { searchParams: PageProps<"/">["searc
     <>
       <PeriodFilter action="/" month={month} year={year} />
       <ul className="grid gap-3">
-        {classes.map((schoolClass) => (
-          <li
-            key={schoolClass.id}
-            className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm"
-          >
-            <h2 className="font-semibold">{schoolClass.name}</h2>
-            <ButtonLink
-              href={(entries.find((e) => e.classId === schoolClass.id)) ? `/entries/${entries[0].id}/edit` : `/entries/new?classId=${schoolClass.id}&month=${month}&year=${year}`}
-              aria-label={`Saisir les repas de ${schoolClass.name} pour ${formatPeriod(month, year)}`}
+        {classes.map((schoolClass) => {
+          // The entry of this class for the chosen month and year, if there is one: its own id leads to the edit page.
+          const existing = entries.find((e) => e.classId === schoolClass.id);
+          const action = existing ? "Modifier" : "Saisir";
+
+          return (
+            <li
+              key={schoolClass.id}
+              className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm"
             >
-              <Pencil aria-hidden className="size-4" />
-              Saisir · {formatPeriod(month, year)}
-            </ButtonLink>
-          </li>
-        ))}
+              <h2 className="font-semibold">{schoolClass.name}</h2>
+              <ButtonLink
+                href={existing ? `/entries/${existing.id}/edit` : `/entries/new?classId=${schoolClass.id}&month=${month}&year=${year}`}
+                aria-label={`${action} les repas de ${schoolClass.name} pour ${formatPeriod(month, year)}`}
+              >
+                <Pencil aria-hidden className="size-4" />
+                {action} · {formatPeriod(month, year)}
+              </ButtonLink>
+            </li>
+          );
+        })}
       </ul>
     </>
   );
