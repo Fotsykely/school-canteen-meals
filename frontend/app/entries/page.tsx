@@ -7,11 +7,26 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { listMealEntries } from "@/lib/api-client/meal-entries";
 import { formatCount, formatPeriod } from "@/lib/format";
 import { deleteEntryAction } from "./actions";
+import { MealEntryFilter } from "./_components/meal-entry-filter";
+import { firstValue, parseClassId, parseMonth, parseYear } from "@/lib/period";
 
 export const metadata: Metadata = { title: "Saisies" };
 
-export default function EntriesPage() {
-  return (
+type EntriesPageProps = PageProps<"/entries">;
+
+// The filter chosen in the address (?classId=1&year=2026&month=11). A value that is missing or invalid
+// is left out (undefined), so the list is simply not filtered on it.
+type EntryFilter = { classId?: number; month?: number; year?: number };
+
+export default async function EntriesPage(props: EntriesPageProps) {
+    const params = await props.searchParams;
+    const filter: EntryFilter = {
+      classId: parseClassId(firstValue(params.classId)) ?? undefined,
+      month: parseMonth(firstValue(params.month)) ?? undefined,
+      year: parseYear(firstValue(params.year)) ?? undefined,
+    };
+
+    return (
     <>
       <header className="mb-6 flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Saisies</h1>
@@ -20,20 +35,26 @@ export default function EntriesPage() {
           Nouvelle saisie
         </ButtonLink>
       </header>
+      <MealEntryFilter action="/entries" {...filter} />
       <Suspense fallback={<PageSkeleton />}>
-        <EntryTable />
+        <EntryTable filter={filter} />
       </Suspense>
     </>
   );
 }
 
-async function EntryTable() {
-  const entries = await listMealEntries();
+async function EntryTable({ filter }: { filter: EntryFilter }) {
+  const entries = await listMealEntries(filter);
 
   if (entries.length === 0) {
+    // With a filter, "nothing yet" would be misleading: the entries may exist, just not for this choice.
+    const filtered = Object.values(filter).some((value) => value !== undefined);
+
     return (
       <p className="rounded-lg border border-dashed border-border-input p-6 text-center text-muted-foreground">
-        Aucune saisie pour le moment. Choisissez une classe dans « Classes » pour saisir les premiers repas.
+        {filtered
+          ? "Aucune saisie ne correspond à ce filtre."
+          : "Aucune saisie pour le moment. Choisissez une classe dans « Classes » pour saisir les premiers repas."}
       </p>
     );
   }
