@@ -61,3 +61,18 @@ export function GroupByYear(entries: MealEntry[]):YearEntries[]
 
     return [...ByYear.entries()].map(([year, entries]) => ({year, entries}));
 }
+
+type ClassCount = { classId: number, count: number }
+export function CountByClass(entries: MealEntry[]): ClassCount[]
+{
+    const Counts = new Map <number, number>();
+
+    for(const entry of entries)
+    {
+        const count = Counts.get(entry.classId) ?? 0
+        
+        Counts.set(entry.classId, (count + 1));
+    }
+
+    return [...Counts.entries()].map(([classId, count]) => ({classId, count}));
+}
