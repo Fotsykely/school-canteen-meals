@@ -103,6 +103,51 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return rows.ToList();
     }
 
+    [HttpGet("monthly")]
+    public async Task<ActionResult<List<MonthlyRowDto>>> GetMonthly(
+        [BindRequired, FromQuery]int classId,
+        [Range(2000, 2050, ErrorMessage ="L'année doit être comprise entre 2000 et 2050.")]
+        [BindRequired, FromQuery]int year,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!await db.Classes.AnyAsync(c => c.Id == classId, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        var sums = await db.MealEntries
+        .Where(m => m.ClassId == classId && m.Year==year)
+        .GroupBy(m => m.Month)
+        .Select(g => new
+        {
+            Month = g.Key,
+            breakfast = g.Sum(m => (long)m.BreakfastCount),
+            lunch = g.Sum(m => (long)m.LunchCount),
+            snack = g.Sum(m => (long)m.SnackCount),
+            evSnack = g.Sum(m => (long)m.EveningSnackCount)
+        }).ToDictionaryAsync(s => s.Month, cancellationToken);
+
+        return Enumerable.Range(1, 12)
+            .Select(month =>
+            {
+                sums.TryGetValue(month, out var s);       // s = le paquet du mois, ou null
+
+                var breakfast = s?.breakfast ?? 0;        // 0 si le mois n'a aucune saisie
+                var lunch = s?.lunch ?? 0;
+                var snack = s?.snack ?? 0;
+                var evSnack = s?.evSnack ?? 0;
+
+                var meals = (breakfast+lunch+snack+evSnack);                          // le nombre total de repas
+                var amount = (breakfast*MealEntry.BreakfastPrice + lunch * MealEntry.LunchPrice
+                    + snack * MealEntry.SnackPrice + evSnack * MealEntry.EveningSnackPrice 
+                );  // chaque nombre × son prix
+
+                return new MonthlyRowDto(month, meals, amount);
+            })
+            .ToList();
+    }
+
     // An entry already exists for the same class, month and year: 409 unless replace=true,
     // in which case its three counts are overwritten.
     [HttpPost]

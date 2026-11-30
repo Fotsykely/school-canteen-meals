@@ -58,3 +58,5 @@ public record ClassRankingRowDto(int ClassId, string ClassName, long LunchTotal)
 
 // The yearly result: one row per class (all six, even without entries) and the totals row.
 public record MealSummaryDto(int Year, List<MealSummaryRowDto> Rows, MealSummaryRowDto Totals);
+
+public record MonthlyRowDto(int month, long meals,long amount);
