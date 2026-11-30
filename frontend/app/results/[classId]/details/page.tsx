@@ -1,5 +1,6 @@
 import { SummaryRow } from "@/components/summary-row";
 import { listMealEntries } from "@/lib/api-client/meal-entries";
+import { MONTH_LABELS } from "@/lib/format";
 import { parseRouteId } from "@/lib/route-helpers";
 import { GroupByYear, sumCount } from "@/lib/year-meal-entrie";
 
@@ -54,7 +55,7 @@ async function YearlyResult({ params }: { params: ClassDetailsPageProps["params"
                                 {entry.entries.map((row) => (
                                 <SummaryRow
                                     key={row.month}
-                                    label={row.month}
+                                    label={MONTH_LABELS[row.month - 1]}
                                     counts={row}
                                 />
                                 ))}
@@ -66,7 +67,7 @@ async function YearlyResult({ params }: { params: ClassDetailsPageProps["params"
                     </div> 
                 </div>
             ))
-        };
+        }
     </>
   );
 }
