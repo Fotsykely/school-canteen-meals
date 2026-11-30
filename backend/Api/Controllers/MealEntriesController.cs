@@ -245,6 +245,42 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = copy.Id }, await LoadDtoAsync(copy.Id, cancellationToken));
     }
 
+    // Moves an entry to another month and year: only its period changes.
+    // 404 when it does not exist, 409 when another entry of the same class already has that period.
+    [HttpPatch("{id:int}/period")]
+    public async Task<ActionResult<MealEntryDto>> UpdatePeriod(
+        int id, UpdatePeriodRequestDto request, CancellationToken cancellationToken)
+    {
+        var mealEntry = await db.MealEntries
+            .Include(m => m.Class)
+            .FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+        if (mealEntry is null)
+            return NotFound();
+
+        // The entry itself is excluded (m.Id != id): asking for its current period is not a conflict.
+        var periodTaken = await db.MealEntries.AnyAsync(
+            m => m.Id != id && m.ClassId == mealEntry.ClassId && m.Month == request.Month && m.Year == request.Year,
+            cancellationToken);
+        if (periodTaken)
+            return DuplicateEntry();
+
+        // The entry was read by EF Core, so it is tracked: changing it is enough, no Add.
+        mealEntry.Month = request.Month;
+        mealEntry.Year = request.Year;
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request took the period between our check and the update (unique index).
+            return DuplicateEntry();
+        }
+
+        return ToDto(mealEntry);
+    }
+
     [HttpPut("{id:int}")]
     public async Task<ActionResult<MealEntryDto>> Update(int id, MealEntryUpdateDto request, CancellationToken cancellationToken)
     {

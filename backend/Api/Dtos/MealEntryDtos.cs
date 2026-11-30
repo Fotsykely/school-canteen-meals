@@ -36,6 +36,16 @@ public class DuplicateEntryRequestDto
     public int Year { get; set; }
 }
 
+// Request body to move an entry to another period.
+public class UpdatePeriodRequestDto
+{
+    [Range(1, 12, ErrorMessage = "Le mois doit être compris entre 1 et 12.")]
+    public int Month { get; set; }
+
+    [Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")]
+    public int Year { get; set; }
+}
+
 // Request body for PUT: only the three counts can change. Class, month and year identify the entry.
 public class MealEntryUpdateDto
 {
