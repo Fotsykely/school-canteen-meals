@@ -31,6 +31,14 @@ export function resolveYear(params: SearchParams, now: Date): number {
   return parseYear(firstValue(params.year)) ?? clampYear(now.getFullYear());
 }
 
+// The month after the given one: December leads to January of the next year.
+// After the last accepted year there is no next month, so the given period is returned.
+export function nextPeriod(month: number, year: number): { month: number; year: number } {
+  if (month < 12) return { month: month + 1, year };
+  if (year < MAX_YEAR) return { month: 1, year: year + 1 };
+  return { month, year };
+}
+
 export function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }

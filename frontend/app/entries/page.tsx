@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Copy, Pencil, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/button";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { PageSkeleton } from "@/components/page-skeleton";
@@ -89,6 +89,14 @@ async function EntryTable({ filter }: { filter: EntryFilter }) {
                   <div className="flex justify-end gap-2">
                     <ButtonLink href={`/entries/${entry.id}/edit`} variant="secondary" aria-label={`Modifier ${label}`}>
                       <Pencil aria-hidden className="size-4" />
+                    </ButtonLink>
+                    <ButtonLink
+                      href={`/entries/${entry.id}/duplicate`}
+                      variant="secondary"
+                      aria-label={`Dupliquer ${label}`}
+                      title="Dupliquer"
+                    >
+                      <Copy aria-hidden className="size-4" />
                     </ButtonLink>
                     <ConfirmDelete
                       iconOnly

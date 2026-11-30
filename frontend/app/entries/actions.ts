@@ -2,11 +2,17 @@
 
 import { notFound, redirect } from "next/navigation";
 import { ApiConflictError, ApiNotFoundError } from "@/lib/api-client/client";
-import { createMealEntry, deleteMealEntry, updateMealEntry } from "@/lib/api-client/meal-entries";
+import {
+  createMealEntry,
+  deleteMealEntry,
+  duplicateMealEntry,
+  updateMealEntry,
+} from "@/lib/api-client/meal-entries";
 import type { FieldErrors, MealCounts } from "@/lib/api-client/types";
 import { parseCount, readText } from "@/lib/form-data";
 import { toFormState } from "@/lib/form-errors";
 import type { FormState, FormValues } from "@/lib/form-state";
+import { MAX_YEAR, MIN_YEAR, parseMonth, parseYear } from "@/lib/period";
 import { revalidateAllPages } from "@/lib/revalidate";
 
 // Form field names, used to keep only the API messages that belong to this form.
@@ -14,6 +20,10 @@ const ENTRY_FIELDS = ["classId", "month", "year", "breakfastCount", "lunchCount"
 const COUNT_FIELDS = ["breakfastCount", "lunchCount", "snackCount", "eveningSnackCount"] as const;
 
 const COUNT_ERROR = "Entrez un nombre entier positif ou nul.";
+const PERIOD_FIELDS = ["month", "year"] as const;
+
+const YEAR_ERROR = `Entrez une année entre ${MIN_YEAR} et ${MAX_YEAR}.`;
+const MONTH_ERROR = "Choisissez un mois.";
 const CONFLICT_FALLBACK = "Une saisie existe déjà pour cette classe, ce mois et cette année.";
 
 // These actions stay thin: read the form, call the API client, then redirect or return the errors.
@@ -66,6 +76,39 @@ export async function updateEntryAction(
     // Deleted in another tab while the form was open.
     if (error instanceof ApiNotFoundError) notFound();
     return toFormState(error, COUNT_FIELDS, values);
+  }
+
+  revalidateAllPages();
+  redirect("/entries");
+}
+
+// Bound to the copied entry id by the duplicate page: duplicateEntryAction.bind(null, entry.id).
+// An existing entry is never overwritten here: a 409 is shown as a message and another period can be chosen.
+export async function duplicateEntryAction(
+  entryId: number,
+  _previousState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = readValues(formData, PERIOD_FIELDS);
+  const month = parseMonth(values.month);
+  const year = parseYear(values.year);
+
+  if (month === null || year === null) {
+    const fieldErrors: FieldErrors = {};
+    if (month === null) fieldErrors.month = [MONTH_ERROR];
+    if (year === null) fieldErrors.year = [YEAR_ERROR];
+    return { status: "error", message: null, fieldErrors, values };
+  }
+
+  try {
+    await duplicateMealEntry(entryId, { month, year });
+  } catch (error) {
+    // The copied entry was deleted while the form was open.
+    if (error instanceof ApiNotFoundError) notFound();
+    if (error instanceof ApiConflictError) {
+      return { status: "error", message: error.detail || CONFLICT_FALLBACK, fieldErrors: {}, values };
+    }
+    return toFormState(error, PERIOD_FIELDS, values);
   }
 
   revalidateAllPages();

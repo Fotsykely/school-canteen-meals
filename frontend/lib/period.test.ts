@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseClassId, parseMonth, parseYear, resolvePeriod, resolveYear } from "./period";
+import { nextPeriod, parseClassId, parseMonth, parseYear, resolvePeriod, resolveYear } from "./period";
 
 const NOW = new Date(2026, 10, 28); // 28 November 2026
 
@@ -51,5 +51,14 @@ describe("parseClassId", () => {
   it("refuses numbers larger than a 32-bit integer, which the API would reject", () => {
     expect(parseClassId("2147483647")).toBe(2147483647);
     expect(parseClassId("2147483648")).toBeNull();
+  });
+
+  it("gives the following month, moving to the next year after December", () => {
+    expect(nextPeriod(5, 2026)).toEqual({ month: 6, year: 2026 });
+    expect(nextPeriod(12, 2026)).toEqual({ month: 1, year: 2027 });
+  });
+
+  it("stays on December of the last accepted year", () => {
+    expect(nextPeriod(12, 2050)).toEqual({ month: 12, year: 2050 });
   });
 });

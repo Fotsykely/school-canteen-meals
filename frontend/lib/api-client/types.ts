@@ -26,6 +26,12 @@ export type MealCounts = {
   eveningSnackCount: number;
 };
 
+// Request body to copy an entry to another period.
+export type EntryPeriod = {
+  month: number; // 1 to 12
+  year: number;
+};
+
 // Request body of a new entry: the class and period identify it.
 export type MealEntryInput = MealCounts & {
   classId: number;

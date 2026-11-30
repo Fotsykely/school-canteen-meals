@@ -1,5 +1,5 @@
 import { apiFetch, apiFetchNoContent, jsonRequest } from "./client";
-import type { MealCounts, MealEntry, MealEntryInput, MealSummary } from "./types";
+import type { EntryPeriod, MealCounts, MealEntry, MealEntryInput, MealSummary } from "./types";
 
 // One small function per endpoint of MealEntriesController. Pages and Server Actions call these
 // and never deal with fetch or status codes.
@@ -25,6 +25,12 @@ export function createMealEntry(input: MealEntryInput, replace = false): Promise
 
 export function updateMealEntry(id: number, counts: MealCounts): Promise<MealEntry> {
   return apiFetch(`/api/meal-entries/${id}`, jsonRequest("PUT", counts));
+}
+
+// Copies the class and the counts of an entry to another period.
+// Throws ApiConflictError when the class already has an entry for that period.
+export function duplicateMealEntry(id: number, period: EntryPeriod): Promise<MealEntry> {
+  return apiFetch(`/api/meal-entries/${id}/duplicate`, jsonRequest("POST", period));
 }
 
 export function deleteMealEntry(id: number): Promise<void> {
