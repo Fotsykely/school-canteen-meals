@@ -78,6 +78,31 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return new MealSummaryDto(year, rows, totals);
     }
 
+    [HttpGet("ranking")]
+    public async Task<ActionResult<List<ClassRankingRowDto>>> Getranking(
+        [BindRequired, Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")] int year,
+        [Range(1, int.MaxValue, ErrorMessage = "Le top doit être supérieur ou égal à 1.")] int? top,
+        CancellationToken cancellationToken = default)
+    {
+        var classes = await db.Classes.OrderBy(c => c.Id).ToListAsync(cancellationToken);
+
+        // Un total par classe : GroupBy + Sum, puis un dictionnaire ClassId -> total.
+        var sums = await db.MealEntries
+            .Where(m => m.Year == year)
+            .GroupBy(m => m.ClassId)
+            .Select(g => new { ClassId = g.Key, Lunch = g.Sum(m => (long)m.LunchCount) })
+            .ToDictionaryAsync(s => s.ClassId, s => s.Lunch, cancellationToken);
+
+        IEnumerable<ClassRankingRowDto> rows = classes
+            .Select(c => new ClassRankingRowDto(c.Id, c.Name, sums.GetValueOrDefault(c.Id)))
+            .OrderByDescending(r => r.LunchTotal)
+            .ThenBy(r => r.ClassName);
+
+        if (top is not null) rows = rows.Take(top.Value);
+
+        return rows.ToList();
+    }
+
     // An entry already exists for the same class, month and year: 409 unless replace=true,
     // in which case its three counts are overwritten.
     [HttpPost]
@@ -179,4 +204,6 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
     private static MealSummaryRowDto ToSummaryRow(int classId, string name, long breakfast, long lunch, long snack, long eveningSnack) => new(
         classId, name, breakfast, lunch, snack, eveningSnack,
         breakfast * MealEntry.BreakfastPrice + lunch * MealEntry.LunchPrice + snack * MealEntry.SnackPrice + MealEntry.EveningSnackPrice * eveningSnack);
+
+    private static ClassRankingRowDto ClassRankingDto(int classId, string className, long total) => new(classId, className, total);
 }
