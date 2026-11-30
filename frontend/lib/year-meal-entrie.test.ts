@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MealEntry } from "./api-client/types";
-import { CountByClass, GroupByYear, sumCount, totalByYear } from "./year-meal-entrie";
+import { CountByClass, GroupByYear, lunchesByClass, sumCount, totalByYear } from "./year-meal-entrie";
 
 function entry(id: number, classId: number, year: number, month: number, counts: [number, number, number]): MealEntry {
   return {
@@ -87,5 +87,28 @@ describe("CountByClass", () => {
 
   it("is empty without any entry", () => {
     expect(CountByClass([])).toEqual([]);
+  });
+});
+
+describe("lunchesByClass", () => {
+  it("adds the lunches of every entry to the total of its class", () => {
+    const entries = [
+      entry(1, 1, 2026, 1, [0, 12, 0]),
+      entry(2, 1, 2026, 2, [0, 3, 0]),
+      entry(3, 3, 2026, 1, [0, 20, 0]),
+    ];
+
+    expect(lunchesByClass(entries)).toEqual([
+      { classId: 1, count: 15 },
+      { classId: 3, count: 20 },
+    ]);
+  });
+
+  it("only counts lunches, not the other meals", () => {
+    expect(lunchesByClass([entry(1, 1, 2026, 1, [100, 2, 100])])).toEqual([{ classId: 1, count: 2 }]);
+  });
+
+  it("is empty without any entry", () => {
+    expect(lunchesByClass([])).toEqual([]);
   });
 });

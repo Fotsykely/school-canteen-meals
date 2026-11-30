@@ -76,3 +76,19 @@ export function CountByClass(entries: MealEntry[]): ClassCount[]
 
     return [...Counts.entries()].map(([classId, count]) => ({classId, count}));
 }
+
+// Même boucle que CountByClass, avec une différence : 
+// au lieu d'ajouter 1 à chaque saisie, on ajoute le nombre de déjeuners de la saisie au total de sa classe.
+export function lunchesByClass(entries: MealEntry[]):ClassCount[]
+{
+    const counts = new Map <number, number>();
+
+    for(const entry of entries)
+    {
+        const current = counts.get(entry.classId) ?? 0;
+
+        counts.set(entry.classId, current + entry.lunchCount);
+    }
+
+    return [...counts.entries()].map(([classId, count]) => ({classId, count}));
+}
