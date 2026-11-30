@@ -6,6 +6,7 @@ public class MealEntry
     public const int BreakfastPrice = 800;
     public const int LunchPrice = 2500;
     public const int SnackPrice = 500;
+    public const int EveningSnackPrice = 600;
     
     public int Id { get; set; }
 
@@ -18,4 +19,5 @@ public class MealEntry
     public int BreakfastCount { get; set; }
     public int LunchCount { get; set; }
     public int SnackCount { get; set; }
+    public int EveningSnackCount { get; set; }
 }

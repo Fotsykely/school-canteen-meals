@@ -78,6 +78,9 @@ namespace Api.Migrations
                     b.Property<int>("ClassId")
                         .HasColumnType("int");
 
+                    b.Property<int>("EveningSnackCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("LunchCount")
                         .HasColumnType("int");
 

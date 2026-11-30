@@ -30,7 +30,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
 
         return await ordered
             .ThenBy(m => m.ClassId)
-            .Select(m => new MealEntryDto(m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount))
+            .Select(m => new MealEntryDto(m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount, m.EveningSnackCount))
             .ToListAsync(cancellationToken);
     }
 
@@ -61,17 +61,19 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
                 Breakfast = g.Sum(m => (long)m.BreakfastCount),
                 Lunch = g.Sum(m => (long)m.LunchCount),
                 Snack = g.Sum(m => (long)m.SnackCount),
+                EveningSnack = g.Sum(m => (long)m.EveningSnackCount)
             })
             .ToDictionaryAsync(s => s.ClassId, cancellationToken);
 
         var rows = classes.Select(c =>
         {
             sums.TryGetValue(c.Id, out var s);
-            return ToSummaryRow(c.Id, c.Name, s?.Breakfast ?? 0, s?.Lunch ?? 0, s?.Snack ?? 0);
+            return ToSummaryRow(c.Id, c.Name, s?.Breakfast ?? 0, s?.Lunch ?? 0, s?.Snack ?? 0, s?.EveningSnack ?? 0);
         }).ToList();
 
         var totals = ToSummaryRow(0, "Total",
-            rows.Sum(r => r.BreakfastCount), rows.Sum(r => r.LunchCount), rows.Sum(r => r.SnackCount));
+            rows.Sum(r => r.BreakfastCount), rows.Sum(r => r.LunchCount), rows.Sum(r => r.SnackCount), 
+            rows.Sum(r => r.EveningSnackCount));
 
         return new MealSummaryDto(year, rows, totals);
     }
@@ -100,6 +102,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
             existing.BreakfastCount = request.BreakfastCount;
             existing.LunchCount = request.LunchCount;
             existing.SnackCount = request.SnackCount;
+            existing.EveningSnackCount = request.EveningSnackCount;
             await db.SaveChangesAsync(cancellationToken);
 
             return await LoadDtoAsync(existing.Id, cancellationToken);
@@ -113,6 +116,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
             BreakfastCount = request.BreakfastCount,
             LunchCount = request.LunchCount,
             SnackCount = request.SnackCount,
+            EveningSnackCount = request.EveningSnackCount,
         };
         db.MealEntries.Add(mealEntry);
 
@@ -141,6 +145,7 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         mealEntry.BreakfastCount = request.BreakfastCount;
         mealEntry.LunchCount = request.LunchCount;
         mealEntry.SnackCount = request.SnackCount;
+        mealEntry.EveningSnackCount = request.EveningSnackCount;
         await db.SaveChangesAsync(cancellationToken);
 
         return ToDto(mealEntry);
@@ -169,9 +174,9 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
     }
 
     private static MealEntryDto ToDto(MealEntry m) => new(
-        m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount);
+        m.Id, m.ClassId, m.Class.Name, m.Month, m.Year, m.BreakfastCount, m.LunchCount, m.SnackCount, m.EveningSnackCount);
 
-    private static MealSummaryRowDto ToSummaryRow(int classId, string name, long breakfast, long lunch, long snack) => new(
-        classId, name, breakfast, lunch, snack,
-        breakfast * MealEntry.BreakfastPrice + lunch * MealEntry.LunchPrice + snack * MealEntry.SnackPrice);
+    private static MealSummaryRowDto ToSummaryRow(int classId, string name, long breakfast, long lunch, long snack, long eveningSnack) => new(
+        classId, name, breakfast, lunch, snack, eveningSnack,
+        breakfast * MealEntry.BreakfastPrice + lunch * MealEntry.LunchPrice + snack * MealEntry.SnackPrice + MealEntry.EveningSnackPrice * eveningSnack);
 }
