@@ -10,8 +10,8 @@ import type { FormState, FormValues } from "@/lib/form-state";
 import { revalidateAllPages } from "@/lib/revalidate";
 
 // Form field names, used to keep only the API messages that belong to this form.
-const ENTRY_FIELDS = ["classId", "month", "year", "breakfastCount", "lunchCount", "snackCount"] as const;
-const COUNT_FIELDS = ["breakfastCount", "lunchCount", "snackCount"] as const;
+const ENTRY_FIELDS = ["classId", "month", "year", "breakfastCount", "lunchCount", "snackCount", "eveningSnackCount"] as const;
+const COUNT_FIELDS = ["breakfastCount", "lunchCount", "snackCount", "eveningSnackCount"] as const;
 
 const COUNT_ERROR = "Entrez un nombre entier positif ou nul.";
 const CONFLICT_FALLBACK = "Une saisie existe déjà pour cette classe, ce mois et cette année.";
@@ -50,7 +50,7 @@ export async function createEntryAction(_previousState: FormState, formData: For
 }
 
 // Bound to the entry id by the edit page: updateEntryAction.bind(null, entry.id).
-// Only the three counts can change; class, month and year identify the entry.
+// Only the four counts can change; class, month and year identify the entry.
 export async function updateEntryAction(
   entryId: number,
   _previousState: FormState,
@@ -88,7 +88,7 @@ function readValues(formData: FormData, fields: readonly string[]): FormValues {
   return Object.fromEntries(fields.map((field) => [field, readText(formData, field)]));
 }
 
-// Checks the three counts here, so an empty field or a decimal gets a clear message under its field.
+// Checks the four counts here, so an empty field or a decimal gets a clear message under its field.
 // The API still validates (range) and has the last word.
 function parseCounts(values: FormValues): { counts: MealCounts } | { fieldErrors: FieldErrors } {
   const fieldErrors: FieldErrors = {};
@@ -106,6 +106,7 @@ function parseCounts(values: FormValues): { counts: MealCounts } | { fieldErrors
       breakfastCount: parsed.breakfastCount,
       lunchCount: parsed.lunchCount,
       snackCount: parsed.snackCount,
+      eveningSnackCount: parsed.eveningSnackCount,
     },
   };
 }

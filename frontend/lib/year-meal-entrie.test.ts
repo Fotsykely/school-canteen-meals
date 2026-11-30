@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MealEntry } from "./api-client/types";
 import { CountByClass, GroupByYear, lunchesByClass, sumCount, totalByYear } from "./year-meal-entrie";
 
-function entry(id: number, classId: number, year: number, month: number, counts: [number, number, number]): MealEntry {
+function entry(id: number, classId: number, year: number, month: number, counts: [number, number, number, number?]): MealEntry {
   return {
     id,
     classId,
@@ -12,14 +12,15 @@ function entry(id: number, classId: number, year: number, month: number, counts:
     breakfastCount: counts[0],
     lunchCount: counts[1],
     snackCount: counts[2],
+    eveningSnackCount: counts[3] ?? 0,
   };
 }
 
 const ENTRIES = [
-  entry(1, 1, 2025, 1, [1, 2, 3]),
-  entry(2, 1, 2025, 2, [4, 5, 6]),
-  entry(3, 1, 2026, 3, [7, 8, 9]),
-  entry(4, 2, 2026, 3, [10, 10, 10]),
+  entry(1, 1, 2025, 1, [1, 2, 3, 1]),
+  entry(2, 1, 2025, 2, [4, 5, 6, 2]),
+  entry(3, 1, 2026, 3, [7, 8, 9, 3]),
+  entry(4, 2, 2026, 3, [10, 10, 10, 10]),
 ];
 
 describe("GroupByYear", () => {
@@ -47,9 +48,9 @@ describe("totalByYear", () => {
   it("adds the counts of each year for one class only, oldest year first", () => {
     const totals = totalByYear(ENTRIES, 1);
 
-    expect(totals.map((t) => [t.year, t.breakfastCount, t.lunchCount, t.snackCount])).toEqual([
-      [2025, 5, 7, 9],
-      [2026, 7, 8, 9],
+    expect(totals.map((t) => [t.year, t.breakfastCount, t.lunchCount, t.snackCount, t.eveningSnackCount])).toEqual([
+      [2025, 5, 7, 9, 3],
+      [2026, 7, 8, 9, 3],
     ]);
   });
 
@@ -59,16 +60,16 @@ describe("totalByYear", () => {
 });
 
 describe("sumCount", () => {
-  it("adds the three counts of every row", () => {
+  it("adds the four counts of every row", () => {
     const sum = sumCount(totalByYear(ENTRIES, 1));
 
-    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount]).toEqual([12, 15, 18]);
+    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount, sum.eveningSnackCount]).toEqual([12, 15, 18, 6]);
   });
 
   it("is zero for an empty list", () => {
     const sum = sumCount([]);
 
-    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount]).toEqual([0, 0, 0]);
+    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount, sum.eveningSnackCount]).toEqual([0, 0, 0, 0]);
   });
 });
 

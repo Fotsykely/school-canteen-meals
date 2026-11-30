@@ -15,7 +15,7 @@ type MealEntryFormProps = {
   cancelHref: string;
 };
 
-// Shared by the "new entry" and "edit entry" pages: the three meal counts.
+// Shared by the "new entry" and "edit entry" pages: the four meal counts.
 // With Cache Components, Next.js keeps visited pages alive (hidden) to preserve their state. Here a stale
 // "an entry already exists" message or old numbers would be wrong on a new visit, so the form is keyed on
 // bfcacheId: a click on a link gives a fresh form, while back/forward still restores the draft.
@@ -85,6 +85,16 @@ function MealEntryFields({ action, initialValues, identity, cancelHref }: MealEn
         inputMode="numeric"
         defaultValue={values.snackCount}
         errors={fieldErrors.snackCount}
+      />
+      <InputField
+        label="Goûters du soir"
+        name="eveningSnackCount"
+        type="number"
+        min={0}
+        step={1}
+        inputMode="numeric"
+        defaultValue={values.eveningSnackCount}
+        errors={fieldErrors.eveningSnackCount}
       />
 
       <div className="flex flex-wrap gap-3">

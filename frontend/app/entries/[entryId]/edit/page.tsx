@@ -40,6 +40,7 @@ async function EditEntryContent({ params }: { params: EditEntryPageProps["params
           breakfastCount: String(entry.breakfastCount),
           lunchCount: String(entry.lunchCount),
           snackCount: String(entry.snackCount),
+          eveningSnackCount: String(entry.eveningSnackCount),
         }}
         cancelHref="/entries"
       />

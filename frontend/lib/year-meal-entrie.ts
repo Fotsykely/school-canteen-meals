@@ -14,11 +14,13 @@ export function totalByYear(listMealEntries: MealEntry[], classId: number):YearC
             breakfastCount: 0,
             lunchCount: 0,
             snackCount: 0,
+            eveningSnackCount: 0,
         } ;
 
         total.breakfastCount += mealEntry.breakfastCount;
         total.lunchCount += mealEntry.lunchCount;
         total.snackCount += mealEntry.snackCount;
+        total.eveningSnackCount += mealEntry.eveningSnackCount;
 
         totals.set(key, total);
     }
@@ -34,7 +36,8 @@ export function sumCount(row: YearClassTotal[]):YearClassTotal
             className: r.className,
             breakfastCount: sum.breakfastCount + r.breakfastCount,
             lunchCount: sum.lunchCount + r.lunchCount,
-            snackCount: sum.snackCount + r.snackCount
+            snackCount: sum.snackCount + r.snackCount,
+            eveningSnackCount: sum.eveningSnackCount + r.eveningSnackCount,
         }),
         {
             year: 0,
@@ -42,7 +45,8 @@ export function sumCount(row: YearClassTotal[]):YearClassTotal
             className: "",
             breakfastCount: 0,
             lunchCount: 0,
-            snackCount: 0
+            snackCount: 0,
+            eveningSnackCount: 0,
         },
     );
 }

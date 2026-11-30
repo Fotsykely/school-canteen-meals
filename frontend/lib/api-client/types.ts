@@ -15,13 +15,15 @@ export interface MealEntry {
   breakfastCount: number;
   lunchCount: number;
   snackCount: number;
+  eveningSnackCount: number;
 }
 
-// The three counts, the only part of an entry that can be edited.
+// The four counts, the only part of an entry that can be edited.
 export type MealCounts = {
   breakfastCount: number;
   lunchCount: number;
   snackCount: number;
+  eveningSnackCount: number;
 };
 
 // Request body of a new entry: the class and period identify it.
@@ -51,6 +53,7 @@ export type YearClassTotal = {
   breakfastCount: number;
   lunchCount: number;
   snackCount: number;
+  eveningSnackCount: number;
 };
 
 // Validation messages per form field, with camelCase field names: { month: ["Le mois doit être compris entre 1 et 12."] }

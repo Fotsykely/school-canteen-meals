@@ -70,6 +70,7 @@ async function EntryTable({ filter }: { filter: EntryFilter }) {
             <th scope="col" className="px-4 py-3 text-right font-semibold">Petits-déjeuners</th>
             <th scope="col" className="px-4 py-3 text-right font-semibold">Déjeuners</th>
             <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters</th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters du soir</th>
             <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
@@ -83,6 +84,7 @@ async function EntryTable({ filter }: { filter: EntryFilter }) {
                 <td className="px-4 py-3 text-right">{formatCount(entry.breakfastCount)}</td>
                 <td className="px-4 py-3 text-right">{formatCount(entry.lunchCount)}</td>
                 <td className="px-4 py-3 text-right">{formatCount(entry.snackCount)}</td>
+                <td className="px-4 py-3 text-right">{formatCount(entry.eveningSnackCount)}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
                     <ButtonLink href={`/entries/${entry.id}/edit`} variant="secondary" aria-label={`Modifier ${label}`}>

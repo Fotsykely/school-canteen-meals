@@ -48,6 +48,7 @@ async function YearlyResult({ params }: { params: ClassDetailsPageProps["params"
                                 <th scope="col" className="px-4 py-3 text-right font-semibold">Petits-déjeuners</th>
                                 <th scope="col" className="px-4 py-3 text-right font-semibold">Déjeuners</th>
                                 <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters</th>
+                                <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters du soir</th>
                                 <th scope="col" className="px-4 py-3 text-right font-semibold">Montant total</th>
                                 </tr>
                             </thead>

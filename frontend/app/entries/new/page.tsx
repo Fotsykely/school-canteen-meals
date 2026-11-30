@@ -43,7 +43,7 @@ async function NewEntryContent({ searchParams }: { searchParams: NewEntryPagePro
       </p>
       <MealEntryForm
         action={createEntryAction}
-        initialValues={{ breakfastCount: "0", lunchCount: "0", snackCount: "0" }}
+        initialValues={{ breakfastCount: "0", lunchCount: "0", snackCount: "0", eveningSnackCount: "0" }}
         identity={{ classId, month, year }}
         cancelHref="/"
       />

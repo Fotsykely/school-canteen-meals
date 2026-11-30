@@ -41,6 +41,7 @@ async function YearlyResult({ searchParams }: { searchParams: ResultsPageProps["
               <th scope="col" className="px-4 py-3 text-right font-semibold">Petits-déjeuners</th>
               <th scope="col" className="px-4 py-3 text-right font-semibold">Déjeuners</th>
               <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters</th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters du soir</th>
               <th scope="col" className="px-4 py-3 text-right font-semibold">Montant total</th>
             </tr>
           </thead>
@@ -65,6 +66,7 @@ function SummaryRow({ row }: { row: MealSummaryRow }) {
         <td className="px-4 py-3 text-right">{formatCount(row.breakfastCount)}</td>
         <td className="px-4 py-3 text-right">{formatCount(row.lunchCount)}</td>
         <td className="px-4 py-3 text-right">{formatCount(row.snackCount)}</td>
+        <td className="px-4 py-3 text-right">{formatCount(row.eveningSnackCount)}</td>
         <td className="px-4 py-3 text-right">
             <ButtonLink href={"/results/" + row.classId} className="min-w-[200px]">
                 {formatAriary(row.totalAmount)}

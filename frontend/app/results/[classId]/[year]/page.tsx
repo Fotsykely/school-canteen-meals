@@ -37,13 +37,14 @@ export function MonthlyResult({entries}: {entries: MealEntry[]})
             <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-sm">
                 <table className="w-full text-left text-sm">
                 <caption className="sr-only">Repas servis et montant total pour la classe {entries[0].className} 
-                    pendant l&aposannée {entries[0].year}</caption>
+                    pendant l&apos;année {entries[0].year}</caption>
                 <thead className="border-b border-border bg-background text-muted-foreground">
                     <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Mois</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">Petits-déjeuners</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">Déjeuners</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">Goûters du soir</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">Montant total</th>
                     </tr>
                 </thead>
