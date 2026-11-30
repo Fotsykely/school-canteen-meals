@@ -58,6 +58,7 @@ Documentation interactive de l'API (en développement) : <http://localhost:5080/
 | GET | `/api/meal-entries/{id}` | détail (404 si inconnu) |
 | POST | `/api/meal-entries` | création. **409** si la classe, le mois et l'année existent déjà ; avec `?replace=true`, les trois nombres sont remplacés. 400 si la classe est inconnue ou si une valeur est invalide |
 | PUT | `/api/meal-entries/{id}` | modification des quatre nombres (la classe, le mois et l'année ne changent pas) |
+| POST | `/api/meal-entries/{id}/duplicate` | copie une saisie vers un autre mois (`{ "month": 6, "year": 2026 }`) : 201, 400, 404, ou 409 si la période est déjà saisie |
 | DELETE | `/api/meal-entries/{id}` | suppression (204, ou 404) |
 | GET | `/api/meal-entries/summary?year=2026` | résultat de l'année : une ligne par classe (les six, même à zéro), le montant total, et la ligne de totaux |
 | GET | `/health` | santé de l'API et de la base |

@@ -203,6 +203,48 @@ public class MealEntriesController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = mealEntry.Id }, await LoadDtoAsync(mealEntry.Id, cancellationToken));
     }
 
+    // Copies an entry to another month and year: same class, same counts. The copied entry does not change.
+    // 404 when it does not exist, 409 when the class already has an entry for the new period.
+    [HttpPost("{id:int}/duplicate")]
+    public async Task<ActionResult<MealEntryDto>> Duplicate(
+        int id, DuplicateEntryRequestDto request, CancellationToken cancellationToken)
+    {
+        var source = await db.MealEntries.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+        if (source is null)
+            return NotFound();
+
+        var alreadyExists = await db.MealEntries.AnyAsync(
+            m => m.ClassId == source.ClassId && m.Month == request.Month && m.Year == request.Year,
+            cancellationToken);
+        if (alreadyExists)
+            return DuplicateEntry();
+
+        // No Id here: the database gives the copy its own.
+        var copy = new MealEntry
+        {
+            ClassId = source.ClassId,
+            Month = request.Month,
+            Year = request.Year,
+            BreakfastCount = source.BreakfastCount,
+            LunchCount = source.LunchCount,
+            SnackCount = source.SnackCount,
+            EveningSnackCount = source.EveningSnackCount,
+        };
+        db.MealEntries.Add(copy);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request created the same entry between our check and the insert (unique index).
+            return DuplicateEntry();
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = copy.Id }, await LoadDtoAsync(copy.Id, cancellationToken));
+    }
+
     [HttpPut("{id:int}")]
     public async Task<ActionResult<MealEntryDto>> Update(int id, MealEntryUpdateDto request, CancellationToken cancellationToken)
     {

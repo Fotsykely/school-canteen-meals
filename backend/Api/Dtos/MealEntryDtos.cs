@@ -26,6 +26,16 @@ public class MealEntryRequestDto
     public int EveningSnackCount { get; set; }
 }
 
+// Request body to copy an entry: only the new period. The class and the counts come from the copied entry.
+public class DuplicateEntryRequestDto
+{
+    [Range(1, 12, ErrorMessage = "Le mois doit être compris entre 1 et 12.")]
+    public int Month { get; set; }
+
+    [Range(2000, 2050, ErrorMessage = "L'année doit être comprise entre 2000 et 2050.")]
+    public int Year { get; set; }
+}
+
 // Request body for PUT: only the three counts can change. Class, month and year identify the entry.
 public class MealEntryUpdateDto
 {
