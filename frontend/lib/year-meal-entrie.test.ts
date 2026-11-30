@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import type { MealEntry } from "./api-client/types";
+import { GroupByYear, sumCount, totalByYear } from "./year-meal-entrie";
+
+function entry(id: number, classId: number, year: number, month: number, counts: [number, number, number]): MealEntry {
+  return {
+    id,
+    classId,
+    className: `classe ${classId}`,
+    year,
+    month,
+    breakfastCount: counts[0],
+    lunchCount: counts[1],
+    snackCount: counts[2],
+  };
+}
+
+const ENTRIES = [
+  entry(1, 1, 2025, 1, [1, 2, 3]),
+  entry(2, 1, 2025, 2, [4, 5, 6]),
+  entry(3, 1, 2026, 3, [7, 8, 9]),
+  entry(4, 2, 2026, 3, [10, 10, 10]),
+];
+
+describe("GroupByYear", () => {
+  it("puts the entries of the same year together, in their original order", () => {
+    const groups = GroupByYear(ENTRIES.filter((e) => e.classId === 1));
+
+    expect(groups.map((g) => g.year)).toEqual([2025, 2026]);
+    expect(groups[0].entries.map((e) => e.month)).toEqual([1, 2]);
+    expect(groups[1].entries.map((e) => e.month)).toEqual([3]);
+  });
+
+  it("orders the years like their first appearance", () => {
+    const newestFirst = [entry(1, 1, 2026, 6, [0, 0, 0]), entry(2, 1, 2025, 12, [0, 0, 0]), entry(3, 1, 2026, 5, [0, 0, 0])];
+
+    expect(GroupByYear(newestFirst).map((g) => g.year)).toEqual([2026, 2025]);
+    expect(GroupByYear(newestFirst)[0].entries.map((e) => e.month)).toEqual([6, 5]);
+  });
+
+  it("returns an empty list when there is no entry", () => {
+    expect(GroupByYear([])).toEqual([]);
+  });
+});
+
+describe("totalByYear", () => {
+  it("adds the counts of each year for one class only, oldest year first", () => {
+    const totals = totalByYear(ENTRIES, 1);
+
+    expect(totals.map((t) => [t.year, t.breakfastCount, t.lunchCount, t.snackCount])).toEqual([
+      [2025, 5, 7, 9],
+      [2026, 7, 8, 9],
+    ]);
+  });
+
+  it("is empty for a class without entry", () => {
+    expect(totalByYear(ENTRIES, 99)).toEqual([]);
+  });
+});
+
+describe("sumCount", () => {
+  it("adds the three counts of every row", () => {
+    const sum = sumCount(totalByYear(ENTRIES, 1));
+
+    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount]).toEqual([12, 15, 18]);
+  });
+
+  it("is zero for an empty list", () => {
+    const sum = sumCount([]);
+
+    expect([sum.breakfastCount, sum.lunchCount, sum.snackCount]).toEqual([0, 0, 0]);
+  });
+});

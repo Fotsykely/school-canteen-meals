@@ -46,3 +46,18 @@ export function sumCount(row: YearClassTotal[]):YearClassTotal
         },
     );
 }
+
+type YearEntries = { year: number, entries: MealEntry[]}
+export function GroupByYear(entries: MealEntry[]):YearEntries[]
+{
+    const ByYear = new Map<number, MealEntry[]>();
+
+    for (const entry of entries)
+    {
+        const group = ByYear.get(entry.year) ?? [];
+        group.push(entry);
+        ByYear.set(entry.year,group);
+    }
+
+    return [...ByYear.entries()].map(([year, entries]) => ({year, entries}));
+}
